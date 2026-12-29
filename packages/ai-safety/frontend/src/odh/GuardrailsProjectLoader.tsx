@@ -1,12 +1,13 @@
 import React from 'react';
 import { EmptyState, EmptyStateBody } from '@patternfly/react-core';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   updateProjectQueryParam,
   useWorkingProjectRouteSync,
   type ProjectRouteLocation,
 } from '@odh-dashboard/plugin-core/routing';
 import {
+  requiresWorkingProjectSelection,
   useWorkingProject,
   WorkingProjectStatusValue,
 } from '@odh-dashboard/ui-core/context/WorkingProjectContext';
@@ -15,6 +16,7 @@ import { guardrailsRoute } from '~/app/utilities/routes';
 
 const UnifiedProjectRoute: React.FC<React.PropsWithChildren> = ({ children }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { activeProject, projects, selectProject, registerProjectRouteSync, status } =
     useWorkingProject();
@@ -54,6 +56,35 @@ const UnifiedProjectRoute: React.FC<React.PropsWithChildren> = ({ children }) =>
     enabled: true,
     getProjectLocation,
   });
+
+  React.useEffect(() => {
+    if (
+      !activeProject ||
+      isCatalog ||
+      requestedProject ||
+      requiresWorkingProjectSelection(status)
+    ) {
+      return;
+    }
+
+    navigate(
+      {
+        pathname: location.pathname,
+        search: updateProjectQueryParam(location.search, 'namespace', activeProject.name),
+        hash: location.hash,
+      },
+      { replace: true },
+    );
+  }, [
+    activeProject,
+    isCatalog,
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
+    requestedProject,
+    status,
+  ]);
 
   const loading = status === WorkingProjectStatusValue.Loading;
   const unavailable =

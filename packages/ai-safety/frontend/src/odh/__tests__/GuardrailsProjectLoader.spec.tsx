@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { Link, MemoryRouter, useLocation } from 'react-router-dom';
 import { useWorkingProject } from '@odh-dashboard/ui-core/context/WorkingProjectContext';
 import { useWorkingProjectRouteSync } from '@odh-dashboard/plugin-core/routing';
 import GuardrailsProjectLoader from '~/odh/GuardrailsProjectLoader';
@@ -13,6 +13,7 @@ jest.mock('@odh-dashboard/ui-core/context/WorkingProjectContext', () => ({
     ListingUnavailable: 'listing-unavailable',
     EmptyList: 'empty-list',
   },
+  requiresWorkingProjectSelection: jest.fn(() => false),
   useWorkingProject: jest.fn(),
 }));
 jest.mock('@odh-dashboard/plugin-core/routing', () => ({
@@ -26,12 +27,18 @@ jest.mock('@odh-dashboard/plugin-core/routing', () => ({
 
 const Content: React.FC = () => <div data-testid="project">Content</div>;
 
+const LocationProbe: React.FC = () => {
+  const { pathname, search } = useLocation();
+  return <div data-testid="location">{`${pathname}${search}`}</div>;
+};
+
 const renderLoader = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <GuardrailsProjectLoader>
         <Content />
       </GuardrailsProjectLoader>
+      <LocationProbe />
     </MemoryRouter>,
   );
 
@@ -54,6 +61,29 @@ describe('GuardrailsProjectLoader', () => {
     expect(screen.getByTestId('project').textContent).toBe('Content');
     expect(routeOptions()?.routeProjectName).toBe('project-a');
   });
+
+  it.each([
+    ['/ai-safety/guardrails?tab=servers', '/ai-safety/guardrails?tab=servers&namespace=project-a'],
+    [
+      '/ai-safety/guardrails/servers/my-server',
+      '/ai-safety/guardrails/servers/my-server?namespace=project-a',
+    ],
+    [
+      '/ai-safety/guardrails/configurations/my-config',
+      '/ai-safety/guardrails/configurations/my-config?namespace=project-a',
+    ],
+  ])('should add the masthead project to %s', (path, expected) => {
+    renderLoader(path);
+    expect(screen.getByTestId('location').textContent).toBe(expected);
+  });
+
+  it.each(['/ai-safety/guardrails', '/ai-safety/guardrails/catalog/template?namespace=platform'])(
+    'should leave the catalog link %s unchanged',
+    (path) => {
+      renderLoader(path);
+      expect(screen.getByTestId('location').textContent).toBe(path);
+    },
+  );
 
   it('should synchronize a valid namespace deep link', () => {
     renderLoader('/ai-safety/guardrails?namespace=project-b');
@@ -132,27 +162,17 @@ describe('GuardrailsProjectLoader', () => {
         </button>
       );
     };
-    const tree = (
+    render(
       <MemoryRouter initialEntries={['/ai-safety/guardrails?tab=servers']}>
         <GuardrailsProjectLoader>
           <StatefulContent />
         </GuardrailsProjectLoader>
-      </MemoryRouter>
-    );
-    const { rerender } = render(tree);
-    fireEvent.click(screen.getByTestId('editor'));
-    expect(screen.getByTestId('editor').textContent).toBe('Editing project A');
-    jest.mocked(useWorkingProject).mockReturnValue({
-      ...useWorkingProject(),
-      activeProject: { name: 'project-b' },
-    });
-    rerender(
-      <MemoryRouter initialEntries={['/ai-safety/guardrails?tab=servers']}>
-        <GuardrailsProjectLoader>
-          <StatefulContent />
-        </GuardrailsProjectLoader>
+        <Link to="/ai-safety/guardrails?tab=servers&namespace=project-b">Switch project</Link>
       </MemoryRouter>,
     );
+    fireEvent.click(screen.getByTestId('editor'));
+    expect(screen.getByTestId('editor').textContent).toBe('Editing project A');
+    fireEvent.click(screen.getByText('Switch project'));
     expect(screen.getByTestId('editor').textContent).toBe('Closed');
   });
 });

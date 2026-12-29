@@ -126,6 +126,14 @@ const GuardrailsPage: React.FC = () => {
     [namespaces, updatePreferredNamespace, searchParams, setSearchParams],
   );
 
+  const mountedRef = React.useRef(true);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const onServerDeleted = React.useCallback(() => {
     setDeleteServer(null);
     refreshServers();
@@ -136,6 +144,9 @@ const GuardrailsPage: React.FC = () => {
 
   const onConfigurationAttached = React.useCallback(
     (serverName: string) => {
+      if (!mountedRef.current) {
+        return;
+      }
       setAttachTarget(null);
       refreshServers();
       refreshConfigurations();
