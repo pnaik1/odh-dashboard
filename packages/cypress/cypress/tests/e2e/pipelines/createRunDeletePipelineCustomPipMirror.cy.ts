@@ -57,8 +57,7 @@ describe('An admin user can import and run a pipeline', { testIsolation: false }
       cy.step(`Navigate to Pipelines ${projectName}`);
       cy.visitWithLogin('/', HTPASSWD_CLUSTER_ADMIN_USER);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
 
       cy.step('Wait for pipeline server (DSPA) to be ready');
       waitForDspaReady(projectName);

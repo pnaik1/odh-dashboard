@@ -88,8 +88,7 @@ describe('Workbenches - tolerations tests', () => {
 
       // Project navigation
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       // Create workbench and verify it starts running
@@ -144,8 +143,7 @@ describe('Workbenches - tolerations tests', () => {
       // Project navigation
       cy.step(`Navigate to workbenches tab of Project ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       // Stop workbench and verify it stops running
@@ -191,8 +189,7 @@ describe('Workbenches - tolerations tests', () => {
       // Project navigation
       cy.step(`Navigate to workbenches tab of Project ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       // Stop workbench and verify it stops running

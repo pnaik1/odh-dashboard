@@ -97,8 +97,7 @@ const setupLifecycleProject = (
 const openWorkbenchesTab = (ctx: WorkbenchLifecycleContext) => {
   cy.visitWithLogin('/?devFeatureFlags=true', LDAP_ADMIN_USER);
   projectListPage.navigate();
-  projectListPage.filterProjectByName(ctx.projectName);
-  projectListPage.findProjectLink(ctx.projectName).click();
+  projectListPage.openFilteredProject(ctx.projectName);
   projectDetails.findSectionTab(ctx.sectionTab).click();
 };
 

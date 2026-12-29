@@ -84,8 +84,7 @@ describe('Start, Stop, Launch and Delete a Workbench in RHOAI', () => {
       // Project navigation and select workbences
       cy.step(`Navigate to workbenches tab of Project ${controlSuiteTestNamespace}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(controlSuiteTestNamespace);
-      projectListPage.findProjectLink(controlSuiteTestNamespace).click();
+      projectListPage.openFilteredProject(controlSuiteTestNamespace);
       projectDetails.findSectionTab('workbenches').click();
 
       // Create workbench
@@ -163,8 +162,7 @@ describe('Start, Stop, Launch and Delete a Workbench in RHOAI', () => {
       // Project navigation and select workbences
       cy.step(`Navigate to workbenches tab of Project ${controlSuiteTestNamespace}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(controlSuiteTestNamespace);
-      projectListPage.findProjectLink(controlSuiteTestNamespace).click();
+      projectListPage.openFilteredProject(controlSuiteTestNamespace);
       projectDetails.findSectionTab('workbenches').click();
 
       // Create workbench

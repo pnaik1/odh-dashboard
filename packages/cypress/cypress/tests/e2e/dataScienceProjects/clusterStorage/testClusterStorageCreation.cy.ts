@@ -88,8 +88,7 @@ describe('Verify Cluster Storage - Creating, Editing and Deleting', () => {
       // Project navigation and navigate to the Cluster Storage tab
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
 
       //Navigate to Cluster Storage and click to Add Storage
       cy.step('Navigate to Cluster Storage and click to create Cluster Storage');

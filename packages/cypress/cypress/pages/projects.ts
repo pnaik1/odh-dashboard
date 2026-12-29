@@ -215,6 +215,10 @@ class ProjectListPage {
     return cy.get(this.projectLinkHrefSelector(projectName), { timeout: t });
   }
 
+  findCurrentWorkingProjectLink() {
+    return cy.findByTestId('current-working-project-link');
+  }
+
   findEmptyResults() {
     return cy.findByTestId('dashboard-empty-table-state');
   }
@@ -274,13 +278,18 @@ class ProjectListPage {
   };
 
   /**
-   * Filter the Projects table by name and open the matching project.
-   * Waits up to 30s for the row: the dashboard list can lag behind oc
-   * (Active phase / watch lag). Filter typing matches filterProjectByName.
+   * Filter the Projects table by name, make the project the working project and open it.
    */
   openFilteredProject(projectName: string) {
-    cy.findByTestId('projects-table-toolbar', { timeout: 30000 }).should('be.visible');
-    this.getTableToolbar().findNameFilter().type(projectName);
+    const projectHref = `/projects/${projectName}`;
+    this.filterProjectByName(projectName);
+    cy.get('body').then(($body) => {
+      const currentHref = $body.find('[data-testid="current-working-project-link"]').attr('href');
+      if (currentHref !== projectHref) {
+        appChrome.selectWorkingProject(projectName);
+      }
+    });
+    this.findCurrentWorkingProjectLink().should('have.attr', 'href', projectHref);
     this.findProjectLink(projectName, 30000).should('be.visible').click();
   }
 }

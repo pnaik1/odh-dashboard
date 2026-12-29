@@ -83,8 +83,7 @@ describe('Workbenches - status tests', () => {
       // Project navigation and select workbenches
       cy.step(`Navigate to workbenches tab of Project ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       // Create workbench

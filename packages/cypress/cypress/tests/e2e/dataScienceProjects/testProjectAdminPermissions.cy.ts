@@ -51,8 +51,7 @@ describe('Verify that users can provide admin project permissions to non-admin u
 
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('permissions').click();
 
       cy.step('Assign admin user Project Permissions');
@@ -89,8 +88,7 @@ describe('Verify that users can provide admin project permissions to non-admin u
 
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('permissions').click();
 
       cy.step('Assign admin group Project Permissions');
@@ -126,8 +124,7 @@ describe('Verify that users can provide admin project permissions to non-admin u
 
       cy.step('Verify that the user has access to the created project and can access Permissions');
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('permissions').click();
     },
   );

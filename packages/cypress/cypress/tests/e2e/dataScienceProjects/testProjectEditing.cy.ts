@@ -47,8 +47,7 @@ describe('Verify Project - Editing', () => {
       // Project navigation
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
 
       // Edit project details
       cy.step('Edit project information');

@@ -63,8 +63,7 @@ describe('Verify that users can provide contributor project permissions to non-a
       // Project navigation, add user and provide contributor permissions
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('permissions').click();
 
       cy.step('Assign contributor user Project Permissions');
@@ -113,8 +112,7 @@ describe('Verify that users can provide contributor project permissions to non-a
         'Verify that the user has access to the created project but cannot access Permissions',
       );
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('overview').should('be.visible');
       cy.log('Attempting to find permissions tab which should not be visible');
       projectDetails.findSectionTab('permissions').should('not.exist');

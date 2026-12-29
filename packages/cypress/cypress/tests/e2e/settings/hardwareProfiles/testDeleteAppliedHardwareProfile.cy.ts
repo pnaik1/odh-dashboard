@@ -78,8 +78,7 @@ describe('Delete Hardware Profile applied to a resource', () => {
       // Create workbench with hardware profile
       cy.step(`Create workbench ${testData.workbenchName} with hardware profile`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       workbenchPage.findCreateButton().click();
@@ -141,8 +140,7 @@ describe('Delete Hardware Profile applied to a resource', () => {
       // Navigate back to the project and verify workbench is still running
       cy.step('Navigate to workbenches tab and verify workbench is still running');
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       // Verify workbench is still running

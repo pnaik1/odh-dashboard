@@ -1,5 +1,6 @@
 import yaml from 'js-yaml';
 import { HTPASSWD_CLUSTER_ADMIN_USER } from '../../../utils/e2eUsers';
+import { appChrome } from '../../../pages/appChrome';
 import { projectListPage, createProjectModal, projectDetails } from '../../../pages/projects';
 import {
   verifyOpenShiftProjectExists,
@@ -84,6 +85,15 @@ describe('Verify Project - Creation and Deletion', () => {
       // Submit project creation
       cy.step('Save the project');
       createProjectModal.findSubmitButton().click();
+
+      cy.step('Switch to the new project');
+      appChrome.findProjectSelectorDialog().should('contain.text', projectName);
+      appChrome.findWorkingProjectSubmitButton().click();
+      appChrome.findProjectSelectorDialog().should('not.exist');
+      projectListPage
+        .findCurrentWorkingProjectLink()
+        .should('have.attr', 'href', `/projects/${projectName}`)
+        .click();
 
       // Verify project creation
       cy.step(`Verify that the project ${projectName} has been created`);

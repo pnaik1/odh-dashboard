@@ -131,8 +131,7 @@ describe('Modify Hardware Profile applied to a running Workbench', () => {
 
       // Project navigation
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       // Create workbench and verify it starts running

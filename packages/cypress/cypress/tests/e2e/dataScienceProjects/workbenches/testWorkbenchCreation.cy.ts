@@ -105,8 +105,7 @@ describe('Create, Delete and Edit - Workbench Tests', () => {
       // Project navigation and select workbences
       cy.step(`Navigate to workbenches tab of Project ${editTestNamespace}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(editTestNamespace);
-      projectListPage.findProjectLink(editTestNamespace).click();
+      projectListPage.openFilteredProject(editTestNamespace);
       projectDetails.findSectionTab('workbenches').click();
 
       // Create workbench
@@ -180,8 +179,7 @@ describe('Create, Delete and Edit - Workbench Tests', () => {
       // Project navigation and select workbences
       cy.step(`Navigate to workbenches tab of Project ${editTestNamespace}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(editTestNamespace);
-      projectListPage.findProjectLink(editTestNamespace).click();
+      projectListPage.openFilteredProject(editTestNamespace);
 
       //Navigate to Connections and create Connection
       cy.step('Navigate to Connections and click to create Connection');

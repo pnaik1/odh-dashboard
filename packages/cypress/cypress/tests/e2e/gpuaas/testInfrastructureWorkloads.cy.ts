@@ -65,8 +65,7 @@ const createPrerequisiteWorkbench = (
 ): Cypress.Chainable<JQuery<HTMLElement>> => {
   cy.step(`Create prerequisite Workbench ${workbenchName} in ${projectName}`);
   projectListPage.navigate();
-  projectListPage.filterProjectByName(projectName);
-  projectListPage.findProjectLink(projectName).click();
+  projectListPage.openFilteredProject(projectName);
   projectDetails.findSectionTab('workbenches').click();
   workbenchPage.findCreateButton().click();
   createSpawnerPage.getNameInput().fill(workbenchName);

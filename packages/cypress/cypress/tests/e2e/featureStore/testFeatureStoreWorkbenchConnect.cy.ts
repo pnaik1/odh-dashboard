@@ -92,8 +92,7 @@ describe('Verify user can connect Feature Stores to Workbenches', () => {
 
       cy.step(`Navigate to workbenches tab of project ${dspProjectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(dspProjectName);
-      projectListPage.findProjectLink(dspProjectName).click();
+      projectListPage.openFilteredProject(dspProjectName);
       projectDetails.findSectionTab(testData.sectionTab).click();
 
       cy.step('Click Create workbench button');

@@ -52,8 +52,7 @@ describe('Regular Users can make use of the Storage Classes in the Cluster Stora
       // Open the project
       cy.step(`Navigate to the Project list tab and search for ${dspName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(dspName);
-      projectListPage.findProjectLink(dspName).click();
+      projectListPage.openFilteredProject(dspName);
       cy.step('Navigate to the Cluster Storage tab and disable all non-default storage classes');
       // Go to cluster storage tab
       projectDetails.findSectionTab('cluster-storages').click();

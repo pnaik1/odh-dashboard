@@ -104,8 +104,7 @@ describe('Workbenches - node selector tests', () => {
 
       cy.step(`Navigate to workbenches tab of project ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       cy.step(
@@ -154,8 +153,7 @@ describe('Workbenches - node selector tests', () => {
 
       cy.step(`Navigate to workbenches tab of project ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       cy.step(`Create workbench ${testData.workbenchNameB} with combined hardware profile`);

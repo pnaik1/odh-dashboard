@@ -89,8 +89,7 @@ describe(
       cy.visitWithLogin('/', HTPASSWD_CLUSTER_ADMIN_USER);
       waitForDashboardSession();
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
 
       cy.step('Wait for the pipeline server (DSPA) and MLflow webhook to be ready');
       waitForDspaReady(projectName, DSPA_READY_TIMEOUT_MS);

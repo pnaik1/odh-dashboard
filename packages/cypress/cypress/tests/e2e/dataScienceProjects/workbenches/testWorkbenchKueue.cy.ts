@@ -64,8 +64,7 @@ describe('Workbench Kueue Integration Tests', () => {
 
       cy.step(`Navigate to workbenches tab of project ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab(sectionTab).click();
 
       cy.step('Click Create workbench button');
@@ -109,8 +108,7 @@ describe('Workbench Kueue Integration Tests', () => {
 
       cy.step(`Navigate to workbenches tab of project ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab(sectionTab).click();
 
       cy.step('Wait for notebook table to appear');

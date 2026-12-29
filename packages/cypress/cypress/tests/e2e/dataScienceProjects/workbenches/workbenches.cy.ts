@@ -115,8 +115,7 @@ describe('Workbench and PVSs tests', () => {
 
       cy.step(`Navigate to Workbenches tab of Project ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
       projectDetails.findSectionTab('workbenches').click();
 
       cy.step(`Create Workbench ${projectName} using storage ${PVCDisplayName}`);

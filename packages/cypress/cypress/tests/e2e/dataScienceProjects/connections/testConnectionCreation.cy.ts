@@ -72,8 +72,7 @@ describe('Verify Connections - Creation and Deletion', () => {
       // Project navigation
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);
       projectListPage.navigate();
-      projectListPage.filterProjectByName(projectName);
-      projectListPage.findProjectLink(projectName).click();
+      projectListPage.openFilteredProject(projectName);
 
       //Navigate to Connections and create Connection
       cy.step('Navigate to Connections and click to create Connection');
