@@ -30,6 +30,7 @@
     "@cypress/code-coverage": "^3.12.34",
     "@cypress/grep": "^4.1.0",
     "@jest/globals": "^29.7.0",
+    "@odh-dashboard/ai-safety": "workspace:*",
     "@odh-dashboard/app-config": "workspace:*",
     "@odh-dashboard/data-registry": "workspace:*",
     "@odh-dashboard/eslint-config": "workspace:*",

@@ -75,6 +75,7 @@ export type MockDashboardConfigType = {
   agentOps?: boolean;
   agentOpsDeploy?: boolean;
   agentsCatalog?: boolean;
+  aiSafety?: boolean;
   roleManagement?: boolean;
   gpuaas?: boolean;
   hardwareProfileDRA?: boolean;
@@ -158,6 +159,7 @@ export const mockDashboardConfig = ({
   agentOps = false,
   agentOpsDeploy = false,
   agentsCatalog = false,
+  aiSafety = false,
   roleManagement = true,
   gpuaas = true,
   hardwareProfileDRA = false,
@@ -364,6 +366,7 @@ export const mockDashboardConfig = ({
       agentOps,
       agentOpsDeploy,
       agentsCatalog,
+      aiSafety,
       roleManagement,
       gpuaas,
       hardwareProfileDRA,

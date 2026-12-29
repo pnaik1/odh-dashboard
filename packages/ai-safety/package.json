@@ -27,6 +27,9 @@
       "port": 9343
     }
   },
+  "exports": {
+    "./__mocks__/*": "./frontend/src/__mocks__/*.ts"
+  },
   "scripts": {
     "cypress:mock:build": "pnpm run cypress:server:build",
     "cypress:mock:build:coverage": "pnpm run cypress:server:build:coverage",

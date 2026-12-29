@@ -3130,6 +3130,9 @@ importers:
       '@jest/globals':
         specifier: ^29.7.0
         version: 29.7.0(supports-color@8.1.1)
+      '@odh-dashboard/ai-safety':
+        specifier: workspace:*
+        version: link:../ai-safety
       '@odh-dashboard/app-config':
         specifier: workspace:*
         version: link:../app-config

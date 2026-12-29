@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths
 import type {
   GuardrailConfiguration,
   GuardrailServer,
@@ -6,7 +7,7 @@ import type {
   GuardrailTemplate,
   GuardrailTemplateDetail,
   ServingModel,
-} from '~/app/types';
+} from '../app/types';
 
 export const mockGuardrailTemplate = (options?: Partial<GuardrailTemplate>): GuardrailTemplate => ({
   name: 'trustyai-service-operator-nemo-guardrails-default-pii',
