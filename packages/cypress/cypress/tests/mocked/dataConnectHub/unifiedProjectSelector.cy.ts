@@ -34,9 +34,6 @@ describe('Data Connect Hub unified project selection', () => {
     cy.intercept('GET', '/data-connect-hub/api/v1/namespaces', {
       data: [firstProject, secondProject].map((name) => ({ name, displayName: name })),
     });
-    cy.intercept('POST', '/data-connect-hub/api/v1/namespaces/access', {
-      data: [firstProject, secondProject].map((name) => ({ name, displayName: name })),
-    });
     [firstProject, secondProject].forEach((namespace) => {
       const connection = mockDchConnection(namespace);
       const connectionType = mockDchConnectionType(namespace);
@@ -139,7 +136,7 @@ describe('Data Connect Hub unified project selection', () => {
       .and('not.contain.text', `${firstProject} warehouse`);
   });
 
-  it('should keep connection type routes and wizard project selectors project-scoped', () => {
+  it('should keep connection type routes and the read-only wizard project project-scoped', () => {
     connectionsPage.visitConnectionTypes(firstProject);
     cy.wait(`@${firstProject}-types`);
     cy.testA11y();
@@ -150,10 +147,7 @@ describe('Data Connect Hub unified project selection', () => {
       .findConnectionTypeDetailsCreateButton()
       .should('not.have.attr', 'aria-disabled', 'true')
       .click();
-    connectionsPage
-      .findWizardProjectSelect()
-      .should('be.visible')
-      .and('contain.text', firstProject);
+    connectionsPage.findWizardProject().should('be.visible').and('have.text', firstProject);
     connectionsPage.findWizardCancelButton().click();
 
     connectionsPage.selectWorkingProject(secondProject);
@@ -164,10 +158,65 @@ describe('Data Connect Hub unified project selection', () => {
     connectionsPage.findCreateConnectionButton().click();
     connectionsPage.selectConnectionType('PostgreSQL');
     connectionsPage.findWizardNextButton().click();
-    connectionsPage
-      .findWizardProjectSelect()
-      .should('be.visible')
-      .and('contain.text', secondProject);
+    connectionsPage.findWizardProject().should('be.visible').and('have.text', secondProject);
+  });
+
+  ['connections', 'connection type details'].forEach((entryPoint) => {
+    it(`should create a connection from ${entryPoint} in the read-only masthead project`, () => {
+      const connectionName = 'masthead-warehouse';
+      cy.interceptK8sList(
+        ProjectModel,
+        mockK8sResourceList([
+          mockProjectK8sResource({ k8sName: firstProject, displayName: firstProject }),
+          mockProjectK8sResource({ k8sName: secondProject, displayName: 'DCH Project Two' }),
+        ]),
+      );
+      cy.intercept('POST', '/data-connect-hub/api/v1/connections*', {
+        statusCode: 201,
+        body: { data: mockDchConnection(secondProject) },
+      }).as('createConnection');
+      cy.intercept('POST', '/data-connect-hub/api/v1/namespaces/access', cy.spy().as('listAccess'));
+
+      if (entryPoint === 'connections') {
+        connectionsPage.visitConnections(firstProject);
+        connectionsPage.findConnectionsTable().should('contain.text', `${firstProject} warehouse`);
+        connectionsPage.selectWorkingProject(secondProject);
+        connectionsPage.findConnectionsTable().should('contain.text', `${secondProject} warehouse`);
+        connectionsPage.findCreateConnectionButton().click();
+        connectionsPage.selectConnectionType('PostgreSQL');
+        connectionsPage.findWizardNextButton().click();
+      } else {
+        connectionsPage.visitConnectionTypes(firstProject);
+        connectionsPage.findConnectionTypesGallery().should('be.visible');
+        connectionsPage.selectWorkingProject(secondProject);
+        cy.wait(`@${secondProject}-types`);
+        connectionsPage.findConnectionTypeCard(connectionTypeId).click();
+        connectionsPage
+          .findConnectionTypeDetailsCreateButton()
+          .should('not.have.attr', 'aria-disabled', 'true')
+          .click();
+      }
+
+      connectionsPage.findWizardProject().should('be.visible').and('have.text', 'DCH Project Two');
+      connectionsPage.findWizardProjectSelect().should('not.exist');
+      cy.testA11y();
+
+      connectionsPage.findConnectionNameInput().type(connectionName);
+      connectionsPage.findWizardNextButton().should('be.enabled').click();
+      connectionsPage.findWizardNextButton().should('be.enabled').click();
+      connectionsPage.findReviewProject().should('have.text', secondProject);
+      connectionsPage.findCreateConnectionSubmitButton().click();
+
+      cy.wait('@createConnection').then(({ request }) => {
+        expect(new URL(request.url).searchParams.get('namespace')).to.equal(secondProject);
+        expect(request.body).to.include({
+          name: connectionName,
+          data_connection_type_id: connectionTypeId,
+        });
+      });
+      connectionsPage.findCreateConnectionTearsheet().should('not.exist');
+      cy.get('@listAccess').should('not.have.been.called');
+    });
   });
 
   it('should keep the query project and tab synchronized through reload and Back/Forward', () => {
@@ -218,10 +267,7 @@ describe('Data Connect Hub unified project selection', () => {
           .should('not.have.attr', 'aria-disabled', 'true')
           .click();
       }
-      connectionsPage
-        .findWizardProjectSelect()
-        .should('be.visible')
-        .and('contain.text', secondProject);
+      connectionsPage.findWizardProject().should('be.visible').and('have.text', secondProject);
       connectionsPage.findConnectionNameInput().type('unsaved-project-two-draft');
       connectionsPage.findConnectionDescriptionInput().type('Project two only');
       connectionsPage.findCreateConnectionTearsheet().should('be.visible');
@@ -250,10 +296,7 @@ describe('Data Connect Hub unified project selection', () => {
           .should('not.have.attr', 'aria-disabled', 'true')
           .click();
       }
-      connectionsPage
-        .findWizardProjectSelect()
-        .should('be.visible')
-        .and('contain.text', firstProject);
+      connectionsPage.findWizardProject().should('be.visible').and('have.text', firstProject);
       connectionsPage.findConnectionNameInput().should('have.value', '');
       connectionsPage.findConnectionDescriptionInput().should('have.value', '');
     });

@@ -9,6 +9,10 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import {
+  WorkingProjectContext,
+  WorkingProjectStatusValue,
+} from '@odh-dashboard/ui-core/context/WorkingProjectContext';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import CreateConnectionWizard, {
   arePropertyRowsEqual,
@@ -21,6 +25,7 @@ import { useCreateConnectionNamespaces } from '~/app/hooks/useCreateConnectionNa
 import { useConnectionAccess } from '~/app/hooks/useConnectionAccess';
 import { useConnectionNameAvailability } from '~/app/hooks/useConnectionNameAvailability';
 import { testCredentials } from '~/app/api/dch';
+import { EmbeddedConnectionWizardContext } from '~/app/context/EmbeddedConnectionWizardContext';
 import type { Connection, CreateConnectionRequest } from '~/app/types';
 
 jest.mock('~/app/hooks/useConnectionTypes');
@@ -51,6 +56,36 @@ const TrackingWrapper: React.FC<React.PropsWithChildren> = ({ children }) => (
   <TrackingProvider trackEvent={mockTrackEvent}>{children}</TrackingProvider>
 );
 const render = (ui: React.ReactElement) => rtlRender(ui, { wrapper: TrackingWrapper });
+const selectableNamespaceContext = {
+  isEmbedded: true,
+  isNamespaceSelectable: true,
+  enableCredentialVerification: true,
+};
+const SelectableNamespaceWrapper: React.FC<React.PropsWithChildren> = ({ children }) => (
+  <TrackingWrapper>
+    <EmbeddedConnectionWizardContext.Provider value={selectableNamespaceContext}>
+      {children}
+    </EmbeddedConnectionWizardContext.Provider>
+  </TrackingWrapper>
+);
+const renderWithSelectableNamespace = (ui: React.ReactElement) =>
+  rtlRender(ui, { wrapper: SelectableNamespaceWrapper });
+const workingProject = { name: 'test-project', displayName: 'Test Project' };
+const workingProjectContext = {
+  status: WorkingProjectStatusValue.Listed,
+  projects: [{ name: 'other-project', displayName: 'Other Project' }, workingProject],
+  activeProject: workingProject,
+  selectProject: () => undefined,
+};
+const WorkingProjectWrapper: React.FC<React.PropsWithChildren> = ({ children }) => (
+  <TrackingWrapper>
+    <WorkingProjectContext.Provider value={workingProjectContext}>
+      {children}
+    </WorkingProjectContext.Provider>
+  </TrackingWrapper>
+);
+const renderWithWorkingProject = (ui: React.ReactElement) =>
+  rtlRender(ui, { wrapper: WorkingProjectWrapper });
 const postgresqlConnectionTypeId = '550e8400-e29b-41d4-a716-446655440003';
 const ociConnectionTypeId = '550e8400-e29b-41d4-a716-446655440005';
 const unknownConnectionTypeId = '550e8400-e29b-41d4-a716-446655440009';
@@ -164,8 +199,42 @@ describe('CreateConnectionWizard', () => {
     );
 
     expect(await screen.findByRole('heading', { name: 'Details' })).toBeTruthy();
-    expect(screen.getByTestId('connection-project-select').textContent).toContain('test-project');
+    expect(screen.getByTestId('connection-project-value').textContent).toBe('test-project');
+    expect(screen.queryByTestId('connection-project-select')).toBeNull();
+    expect(screen.queryByTestId('connection-project-access-popover-link')).toBeNull();
+    expect(mockUseCreateConnectionNamespaces).not.toHaveBeenCalledWith(true);
     expect((screen.getByTestId('connection-name-input') as HTMLInputElement).value).toBe('');
+  });
+
+  it('should create the connection in the working project shown as read-only text', async () => {
+    const user = userEvent.setup();
+    const onCreate = jest.fn<(data: CreateConnectionRequest, selectedNamespace: string) => void>();
+    renderWithWorkingProject(
+      <CreateConnectionWizard
+        isOpen
+        namespace="test-project"
+        onClose={jest.fn()}
+        onCreate={onCreate}
+        initialFormData={{ data_connection_type_id: ociConnectionTypeId }}
+      />,
+    );
+
+    expect((await screen.findByTestId('connection-project-value')).textContent).toBe(
+      'Test Project',
+    );
+    expect(screen.queryByTestId('connection-project-select')).toBeNull();
+
+    await user.type(screen.getByTestId('connection-name-input'), 'warehouse');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Create connection' }));
+
+    await waitFor(() =>
+      expect(onCreate).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'warehouse' }),
+        'test-project',
+      ),
+    );
   });
 
   it('selects a connection type from its card and advances to connection details', async () => {
@@ -627,7 +696,7 @@ describe('CreateConnectionWizard', () => {
       [],
     ]);
 
-    render(
+    renderWithSelectableNamespace(
       <CreateConnectionWizard
         isOpen
         namespace="test-project"
@@ -720,13 +789,7 @@ describe('CreateConnectionWizard', () => {
     const onCreate =
       jest.fn<(data: CreateConnectionRequest, selectedNamespace: string) => Promise<Connection>>();
     onCreate.mockResolvedValue(createdConnection);
-    mockUseCreateConnectionNamespaces.mockReturnValue([
-      [{ name: 'test-project', displayName: 'Test Project' }],
-      true,
-      undefined,
-      [],
-    ]);
-    render(
+    renderWithWorkingProject(
       <CreateConnectionWizard
         isOpen
         namespace="test-project"
@@ -843,7 +906,7 @@ describe('CreateConnectionWizard', () => {
         },
       },
     };
-    const { rerender } = render(<CreateConnectionWizard {...props} />);
+    const { rerender } = renderWithSelectableNamespace(<CreateConnectionWizard {...props} />);
 
     expect(await screen.findByRole('heading', { name: 'Connection type' })).toBeTruthy();
 
@@ -2304,7 +2367,7 @@ describe('CreateConnectionWizard', () => {
       [],
     ]);
 
-    render(
+    renderWithSelectableNamespace(
       <CreateConnectionWizard
         isOpen
         namespace="test-project"
@@ -2348,7 +2411,7 @@ describe('CreateConnectionWizard', () => {
       ],
     ]);
 
-    render(
+    renderWithSelectableNamespace(
       <CreateConnectionWizard
         isOpen
         namespace="test-project"

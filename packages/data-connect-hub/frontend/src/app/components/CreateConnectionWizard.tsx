@@ -50,6 +50,7 @@ import {
 import { EyeIcon, EyeSlashIcon, MinusCircleIcon, PlusCircleIcon } from '@patternfly/react-icons';
 import { Tearsheet } from '@patternfly/react-component-groups';
 import DashboardModalFooter from '@odh-dashboard/ui-core/components/DashboardModalFooter';
+import { useWorkingProject } from '@odh-dashboard/ui-core/context/WorkingProjectContext';
 import { TrackingOutcome } from '@odh-dashboard/analytics/types';
 import { testCredentials } from '~/app/api/dch';
 import ConnectionTypesGallery from '~/app/components/ConnectionTypesGallery';
@@ -1050,6 +1051,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = (props) =>
   const onClose = props.onClose as (outcome: ConnectionWizardInternalCloseOutcome) => void;
   const isEditing = mode === 'edit';
   const trackEvent = useTrackEvent();
+  const { projects: workingProjects } = useWorkingProject();
   const {
     isEmbedded,
     isNamespaceSelectable,
@@ -1114,7 +1116,9 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = (props) =>
   const [checkedNamespaces, checkedNamespacesLoaded, checkedNamespacesError, accessCheckFailures] =
     useCreateConnectionNamespaces(isOpen && isNamespaceSelectable && !isEditing);
   const availableNamespaces =
-    isEditing || !isNamespaceSelectable ? [{ name: namespace }] : checkedNamespaces;
+    isEditing || !isNamespaceSelectable
+      ? [workingProjects.find(({ name }) => name === namespace) ?? { name: namespace }]
+      : checkedNamespaces;
   const availableNamespacesLoaded =
     isEditing || !isNamespaceSelectable ? true : checkedNamespacesLoaded;
   const availableNamespacesError =

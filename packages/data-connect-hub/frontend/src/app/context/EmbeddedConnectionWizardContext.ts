@@ -11,7 +11,7 @@ type EmbeddedConnectionWizardContextValue = {
 
 const defaultEmbeddedConnectionWizardContext: EmbeddedConnectionWizardContextValue = {
   isEmbedded: false,
-  isNamespaceSelectable: true,
+  isNamespaceSelectable: false,
   enableCredentialVerification: true,
   tearsheetStackLevel: undefined,
   connectionTypeProviders: undefined,

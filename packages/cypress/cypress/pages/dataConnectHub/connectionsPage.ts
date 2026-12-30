@@ -61,6 +61,10 @@ class DataConnectHubConnectionsPage {
     return cy.findByTestId('connection-project-select');
   }
 
+  findWizardProject() {
+    return cy.findByTestId('connection-project-value');
+  }
+
   findWizardCancelButton() {
     return cy.findByTestId('cancel-connection-wizard-button');
   }
