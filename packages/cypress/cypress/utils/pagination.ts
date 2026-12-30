@@ -4,14 +4,18 @@ type PaginationProp = {
   totalItems: number;
   firstElement: string;
   paginationVariant: 'top' | 'bottom';
+  findContainer?: () => Cypress.Chainable<JQuery<HTMLElement>>;
 };
 
 export const testPagination = ({
   totalItems,
   firstElement,
   paginationVariant,
+  findContainer,
 }: PaginationProp): void => {
   const pagination = paginationVariant === 'top' ? tablePagination.top : tablePagination.bottom;
+  const findFirstElement = () =>
+    findContainer ? findContainer().findByText(firstElement) : cy.findByText(firstElement);
 
   // check for 10 per page
   pagination.findFirstButton().should('be.disabled');
@@ -35,9 +39,9 @@ export const testPagination = ({
   // 20 per page
   pagination.selectToggleOption('20 per page');
   pagination.findFirstButton().should('be.disabled');
-  cy.findByText(firstElement).should('exist');
+  findFirstElement().should('exist');
   pagination.findLastButton().click();
-  cy.findByText(firstElement).should('not.exist');
+  findFirstElement().should('not.exist');
   pagination.findInput().should('have.value', Math.ceil(totalItems / 20));
   pagination.findLastButton().should('be.disabled');
   pagination.findFirstButton().click();

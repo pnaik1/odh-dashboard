@@ -143,13 +143,19 @@ describe('Projects details', () => {
     projectListPage.visit();
 
     // top pagination
-    testPagination({ totalItems, firstElement: 'DS Project 0', paginationVariant: 'top' });
+    testPagination({
+      totalItems,
+      firstElement: 'DS Project 0',
+      paginationVariant: 'top',
+      findContainer: () => projectListPage.findProjectsTable(),
+    });
 
     // bottom pagination
     testPagination({
       totalItems,
       firstElement: 'DS Project 0',
       paginationVariant: 'bottom',
+      findContainer: () => projectListPage.findProjectsTable(),
     });
   });
 
@@ -393,7 +399,10 @@ describe('Projects details', () => {
     projectListPage.getProjectRow('AI Project 2').findAILabel().should('not.exist');
 
     // Verify only 2 projects are showing (the AI ones)
-    cy.findAllByRole('link', { name: /AI Project / }).should('have.length', 2);
+    projectListPage
+      .findProjectsTable()
+      .findAllByRole('link', { name: /AI Project / })
+      .should('have.length', 2);
 
     // Step 2: Enter text to search that doesn't match anything
     projectListToolbar.findNameFilter().type('NonExistentProject');

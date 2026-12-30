@@ -20,6 +20,16 @@ class AppChrome {
     return cy.findByTestId('working-project-selector');
   }
 
+  shouldHaveWorkingProject(displayName: string) {
+    this.findWorkingProjectSelector().should('contain.text', displayName);
+    return this;
+  }
+
+  shouldNotHaveSwitchProjectModal() {
+    this.findSwitchProjectModal().should('not.exist');
+    return this;
+  }
+
   findProjectSelectorDialog() {
     return cy.findByRole('dialog', { name: 'Project selector' });
   }
@@ -37,6 +47,19 @@ class AppChrome {
     this.findWorkingProjectOption(name).click();
     this.findWorkingProjectSubmitButton().click();
     this.findProjectSelectorDialog().should('not.exist');
+  }
+
+  findSwitchProjectModal() {
+    return cy.findByTestId('switch-project-modal');
+  }
+
+  confirmProjectSwitch() {
+    this.findSwitchProjectModal().findByTestId('confirm-project-switch').click();
+  }
+
+  cancelProjectSwitch() {
+    this.findSwitchProjectModal().findByTestId('cancel-project-switch').click();
+    this.findSwitchProjectModal().should('not.exist');
   }
 
   findCreateProjectButton() {
