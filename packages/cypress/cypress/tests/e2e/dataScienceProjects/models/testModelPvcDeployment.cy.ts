@@ -23,6 +23,7 @@ import {
 import { loadDSPFixture } from '../../../../utils/dataLoader';
 import { HTPASSWD_CLUSTER_ADMIN_USER, LDAP_CONTRIBUTOR_USER } from '../../../../utils/e2eUsers';
 import { retryableBefore } from '../../../../utils/retryableHooks';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectListPage, projectDetails } from '../../../../pages/projects';
 import { generateTestUUID } from '../../../../utils/uuidGenerator';
 import type { DataScienceProjectData, PVCLoaderPodReplacements } from '../../../../types';
@@ -124,6 +125,10 @@ describe('Verify a contributor can deploy a model from a PVC', () => {
       cy.step('Log into the application as admin');
       cy.visitWithLogin('/', HTPASSWD_CLUSTER_ADMIN_USER);
 
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
+
       // Navigate to the project
       cy.step('Navigate to the project as admin');
       projectListPage.visit();
@@ -177,6 +182,10 @@ describe('Verify a contributor can deploy a model from a PVC', () => {
       // Now switch to contributor user to deploy the model
       cy.step('Log out admin and log in as contributor');
       cy.visitWithLogin('/', LDAP_CONTRIBUTOR_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       // Navigate to the project as contributor
       cy.step('Navigate to the project as contributor');

@@ -1,3 +1,4 @@
+import { appChrome } from '../../../../pages/appChrome';
 import { projectListPage, projectDetails } from '../../../../pages/projects';
 import { ModelLocationSelectOption, ModelTypeLabel } from '../../../../utils/modelServingConstants';
 import {
@@ -98,6 +99,10 @@ describe('A model can be deployed with token auth', () => {
       cy.log('Model Name:', modelName);
       cy.step('Log into the application as admin');
       cy.visitWithLogin('/', HTPASSWD_CLUSTER_ADMIN_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       // Project navigation
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);

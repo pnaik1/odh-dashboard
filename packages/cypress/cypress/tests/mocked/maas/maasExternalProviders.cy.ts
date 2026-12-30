@@ -5,6 +5,7 @@ import { DataScienceStackComponent } from '@odh-dashboard/plugin-core/areas';
 import { ProjectModel } from '@odh-dashboard/internal/api/models/index';
 import { mockK8sResourceList } from '@odh-dashboard/k8s-core/__mocks__/mockK8sResourceList';
 import { mockProjectK8sResource } from '@odh-dashboard/k8s-core/__mocks__/mockProjectK8sResource';
+import { appChrome } from '../../../pages/appChrome';
 import { asProductAdminUser } from '../../../utils/mockUsers';
 import {
   createExternalProviderModal,
@@ -111,7 +112,8 @@ describe('External providers', () => {
       externalProvidersPage.findPage().should('exist');
       externalProvidersPage.findPageTitle().should('contain.text', 'External providers');
       externalProvidersPage.findDescription().should('exist');
-      externalProvidersPage.findProjectSelector().should('exist');
+      externalProvidersPage.findProjectSelector().should('not.exist');
+      appChrome.findWorkingProjectSelector().should('contain.text', 'Test Project');
       externalProvidersPage.findEmptyState().should('exist');
     });
 
@@ -121,7 +123,8 @@ describe('External providers', () => {
         externalProvidersPage.visit();
         externalProvidersPage.findPageTitle().should('exist');
         externalProvidersPage.findDescription().should('exist');
-        externalProvidersPage.findProjectSelector().should('exist');
+        externalProvidersPage.findProjectSelector().should('not.exist');
+        appChrome.findWorkingProjectSelector().should('contain.text', 'Test Project');
         externalProvidersPage.findTable().should('exist');
         externalProvidersPage.findRows().should('have.length', 5);
       });

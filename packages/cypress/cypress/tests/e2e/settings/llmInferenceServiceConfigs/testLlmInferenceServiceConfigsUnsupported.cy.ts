@@ -18,6 +18,7 @@ import {
   unsupportedStatusAcceptanceModal,
 } from '../../../../pages/modelDeploymentSettings/llmInferenceServiceConfigurations';
 import { deleteModal } from '../../../../pages/components/DeleteModal';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectDetails, projectListPage } from '../../../../pages/projects';
 import { modelServingGlobal, modelServingWizard } from '../../../../pages/modelServing';
 import { ModelLocationSelectOption, ModelTypeLabel } from '../../../../utils/modelServingConstants';
@@ -100,6 +101,10 @@ describe('Unsupported inference service configs: CRUD + wizard gating', () => {
     () => {
       cy.step('Log into the application as admin');
       cy.visitWithLogin('/?devFeatureFlags=vLLMDeploymentOnMaaS=true', LDAP_ADMIN_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       cy.step('Create unsupported accelerator config from UI');
       llmInferenceServiceConfigurations.navigate();

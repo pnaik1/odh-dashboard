@@ -6,6 +6,7 @@ import {
   deleteRouteModal,
 } from '../../../../pages/modelDeploymentSettings/routingConfigurations';
 import { cleanupLLMInferenceServiceConfig } from '../../../../utils/oc_commands/llmInferenceServiceConfig';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectDetails, projectListPage } from '../../../../pages/projects';
 import { modelServingGlobal, modelServingWizard } from '../../../../pages/modelServing';
 import { ModelLocationSelectOption, ModelTypeLabel } from '../../../../utils/modelServingConstants';
@@ -63,6 +64,10 @@ describe('LLMD Routing Configurations - Admin Settings', () => {
     () => {
       cy.step('Log in as admin');
       cy.visitWithLogin('/?devFeatureFlags=llmdTemplates=true', LDAP_ADMIN_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       cy.step('Navigate to routing configurations settings');
       routingConfigurations.navigate();

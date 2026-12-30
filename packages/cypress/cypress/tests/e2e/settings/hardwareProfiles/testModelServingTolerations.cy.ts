@@ -12,6 +12,7 @@ import {
 } from '../../../../utils/oc_commands/baseCommands';
 import { loadModelTolerationsFixture } from '../../../../utils/dataLoader';
 import { LDAP_CONTRIBUTOR_USER } from '../../../../utils/e2eUsers';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectListPage, projectDetails } from '../../../../pages/projects';
 import {
   modelServingGlobal,
@@ -146,6 +147,10 @@ describe('ModelServing - tolerations tests', () => {
       // Authentication and navigation
       cy.step('Log into the application as non-admin');
       cy.visitWithLogin('/', LDAP_CONTRIBUTOR_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       // Project navigation, add user and provide contributor permissions
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);

@@ -31,11 +31,12 @@ import {
   mockHardwareProfile,
 } from '@odh-dashboard/hardware-profiles/__mocks__/mockHardwareProfile';
 import { DataScienceStackComponent } from '@odh-dashboard/plugin-core/areas';
+import { appChrome } from '@odh-dashboard/cypress/cypress/pages/appChrome';
 import { deleteModal } from '@odh-dashboard/cypress/cypress/pages/components/DeleteModal';
 import {
-  kserveModalEdit,
   modelServingGlobal,
   modelServingSection,
+  modelServingWizardEdit,
 } from '@odh-dashboard/cypress/cypress/pages/modelServing';
 import { SecretModel } from '@odh-dashboard/k8s-core/api/models';
 import {
@@ -294,42 +295,37 @@ describe('Model Serving Global', () => {
     cy.url().should('include', '/deployments/test-project');
   });
 
-  it('All projects with every type of serving listed', () => {
+  it('Every type of serving listed when switching the working project', () => {
     asClusterAdminUser();
     initInterceptsForAllProjects({ nimWizard: false });
 
-    // Visit the all-projects view and ensure each project type is listed
-    modelServingGlobal.visit();
-    [
-      {
-        model: 'KServe Model',
-        project: 'KServe Project',
-        servingType: 'Single-model serving enabled',
-      },
-      {
-        model: 'NIM Model',
-        project: 'NIM Project',
-        servingType: 'NVIDIA NIM serving enabled',
-      },
-    ].forEach((row) => {
-      modelServingSection.getDeploymentRow(row.model).findProject().findByText(row.project);
-      modelServingSection.getDeploymentRow(row.model).findProject().findByText(row.servingType);
-    });
+    modelServingGlobal.visit('nim-project');
+    modelServingSection
+      .getDeploymentRow('NIM Model')
+      .findProject()
+      .should('contain.text', 'NIM Project')
+      .and('contain.text', 'NVIDIA NIM serving enabled');
     // Double check NIM Runtime is listed
     modelServingSection
       .getDeploymentRow('NIM Model')
       .findServingRuntime()
       .should('contain.text', 'NVIDIA NIM');
+    modelServingGlobal.findModelsTable().should('not.contain.text', 'KServe Model');
 
-    // Open each modal and make sure it is the correct one
-    modelServingGlobal.getModelRow('KServe Model').findKebabAction('Edit').click();
-    // KServe Modal has section at the bottom for configuring params
-    kserveModalEdit.findConfigurationParamsSection().should('exist');
-    kserveModalEdit.findCancelButton().click();
-
-    modelServingGlobal.getModelRow('NIM Model').findKebabAction('Edit').click();
     // NIM Modal is the only one that has pvc-size
+    modelServingGlobal.getModelRow('NIM Model').findKebabAction('Edit').click();
     nimDeployModal.findNimStorageSizeInput().should('exist');
+    nimDeployModal.findCancelButton().click();
+
+    appChrome.selectWorkingProject('kserve-project');
+    modelServingSection
+      .getDeploymentRow('KServe Model')
+      .findProject()
+      .should('have.text', 'KServe Project');
+    modelServingGlobal.findModelsTable().should('not.contain.text', 'NIM Model');
+
+    modelServingGlobal.getModelRow('KServe Model').findKebabAction('Edit').click();
+    modelServingWizardEdit.findModelSourceStep().should('be.enabled');
   });
 
   it('Empty State No Project Selected', () => {

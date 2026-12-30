@@ -2,6 +2,7 @@ import { LDAP_ADMIN_USER } from '../../../../utils/e2eUsers';
 import { retryableBefore } from '../../../../utils/retryableHooks';
 import { topologyConfigurations } from '../../../../pages/modelDeploymentSettings/topologyConfigurations';
 import { cleanupLLMInferenceServiceConfig } from '../../../../utils/oc_commands/llmInferenceServiceConfig';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectDetails, projectListPage } from '../../../../pages/projects';
 import { modelServingGlobal, modelServingWizard } from '../../../../pages/modelServing';
 import { ModelLocationSelectOption, ModelTypeLabel } from '../../../../utils/modelServingConstants';
@@ -68,6 +69,10 @@ describe('LLMD Topology Configurations - Admin Settings', () => {
     () => {
       cy.step('Log in with topology configs feature flag');
       cy.visitWithLogin('/?devFeatureFlags=llmdTemplates=true', LDAP_ADMIN_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       cy.step('Navigate to topology configurations settings');
       topologyConfigurations.navigate();

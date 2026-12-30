@@ -5,6 +5,7 @@ import { DataScienceStackComponent } from '@odh-dashboard/plugin-core/areas';
 import { ProjectModel } from '@odh-dashboard/internal/api/models/index';
 import { mockK8sResourceList } from '@odh-dashboard/k8s-core/__mocks__/mockK8sResourceList';
 import { mockProjectK8sResource } from '@odh-dashboard/k8s-core/__mocks__/mockProjectK8sResource';
+import { appChrome } from '../../../pages/appChrome';
 import { asProductAdminUser } from '../../../utils/mockUsers';
 import {
   addProviderReferenceWizard,
@@ -75,7 +76,8 @@ describe('External Models Page', () => {
     externalModelsPage.findTabPageTitle().should('exist');
     externalModelsPage.findDescription().should('exist');
     externalModelsPage.findPage().should('exist');
-    externalModelsPage.findProjectSelector().should('exist');
+    externalModelsPage.findProjectSelector().should('not.exist');
+    appChrome.findWorkingProjectSelector().should('contain.text', 'Test Project');
     externalModelsPage.findEmptyState().should('exist');
   });
 

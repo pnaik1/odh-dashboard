@@ -1,10 +1,13 @@
 import { queryByTestId } from '@testing-library/dom';
+import { appChrome } from '../appChrome';
 import { modelServingGlobal } from '../modelServing';
 import { projectDetails, projectListPage } from '../projects';
 
 class DeploymentStatusModal {
   visitProjectModelServing(project: string): void {
     cy.visitWithLogin('/');
+    appChrome.selectWorkingProject(project);
+    appChrome.findWorkingProjectSelector().should('contain.text', project);
     projectListPage.navigate();
     projectListPage.filterProjectByName(project);
     projectListPage.findProjectLink(project, 30_000).click();

@@ -1,6 +1,7 @@
 import { deleteOpenShiftProject } from '../../../../utils/oc_commands/project';
 import { ModelLocationSelectOption, ModelTypeLabel } from '../../../../utils/modelServingConstants';
 import { HTPASSWD_CLUSTER_ADMIN_USER } from '../../../../utils/e2eUsers';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectDetails, projectListPage } from '../../../../pages/projects';
 import { retryableBefore } from '../../../../utils/retryableHooks';
 import { createCleanProject } from '../../../../utils/projectChecker';
@@ -116,6 +117,11 @@ describe(
       () => {
         cy.step(`Navigate to DS Project ${projectName}`);
         cy.visitWithLogin('/', HTPASSWD_CLUSTER_ADMIN_USER);
+
+        cy.step('Select the project in the masthead');
+        appChrome.selectWorkingProject(projectName);
+        appChrome.findWorkingProjectSelector().should('contain.text', projectName);
+
         projectListPage.navigate();
         projectListPage.filterProjectByName(projectName);
         projectListPage.findProjectLink(projectName).click();

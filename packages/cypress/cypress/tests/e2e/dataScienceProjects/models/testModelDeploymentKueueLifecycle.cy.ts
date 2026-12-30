@@ -13,6 +13,7 @@ import {
   cleanupKueueWorkbenchResources,
   type KueueWorkbenchConfig,
 } from '../../../../utils/oc_commands/kueueWorkbench';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectDetails, projectListPage } from '../../../../pages/projects';
 import {
   modelServingGlobal,
@@ -106,6 +107,8 @@ const waitForDeploymentsTable = (timeout = TAB_READY_TIMEOUT) => {
 /** First visit: same navigation pattern as testDeployLLMDServing / testWorkbenchKueueLifecycle. */
 const openModelServerTabForDeploy = (ctx: TestContext) => {
   cy.visitWithLogin('/?devFeatureFlags=true', LDAP_ADMIN_USER);
+  appChrome.selectWorkingProject(ctx.projectName);
+  appChrome.findWorkingProjectSelector().should('contain.text', ctx.projectName);
   projectListPage.navigate();
   projectListPage.filterProjectByName(ctx.projectName);
   projectListPage.findProjectLink(ctx.projectName).click();

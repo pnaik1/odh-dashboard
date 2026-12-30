@@ -5,6 +5,7 @@ import {
   ModelTypeLabel,
 } from '../../../../utils/modelServingConstants';
 import { HTPASSWD_CLUSTER_ADMIN_USER } from '../../../../utils/e2eUsers';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectDetails, projectListPage } from '../../../../pages/projects';
 import { retryableBefore } from '../../../../utils/retryableHooks';
 import { createCleanProject } from '../../../../utils/projectChecker';
@@ -60,6 +61,10 @@ const loginAndOpenDeployWizard = (): void => {
   cy.step('Log into the application as admin');
   // llmGatewayField defaults to true — exercise GA/default-enabled behavior (no devFeatureFlags)
   cy.visitWithLogin('/', HTPASSWD_CLUSTER_ADMIN_USER);
+
+  cy.step('Select the project in the masthead');
+  appChrome.selectWorkingProject(projectName);
+  appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
   cy.step(`Navigate to the Project list tab and search for ${projectName}`);
   // Prefer direct visit — sidebar nav labels differ across ODH/RHOAI product branding

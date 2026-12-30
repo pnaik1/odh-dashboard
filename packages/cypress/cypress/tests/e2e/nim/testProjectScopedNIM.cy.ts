@@ -6,6 +6,7 @@ import {
   ModelStateToggleLabel,
 } from '../../../utils/modelServingConstants';
 import { LDAP_ADMIN_USER } from '../../../utils/e2eUsers';
+import { appChrome } from '../../../pages/appChrome';
 import { projectDetails, projectDetailsSettingsTab } from '../../../pages/projects';
 import { clusterStorage } from '../../../pages/clusterStorage';
 import {
@@ -111,7 +112,14 @@ describe('A user can deploy a project-scoped NIM', () => {
       tags: ['@Smoke', '@SmokeSet3', '@Dashboard', '@ModelServing', '@NIM', '@NIMServingCI'],
     },
     () => {
-      cy.step('Log in as odh-admin and open the project Settings tab');
+      cy.step('Log in as odh-admin');
+      cy.visitWithLogin('/', LDAP_ADMIN_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
+
+      cy.step('Open the project Settings tab');
       cy.visitWithLogin(`/projects/${projectName}?section=settings`, LDAP_ADMIN_USER);
 
       cy.step('Verify the NIM settings card offers to add a personal API key');

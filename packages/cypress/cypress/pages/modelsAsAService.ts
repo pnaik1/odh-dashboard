@@ -2187,8 +2187,8 @@ class MaaSGovernancePage {
 }
 
 class ExternalModelsPage {
-  visit(): void {
-    cy.visitWithLogin('/ai-hub/models/deployments/external');
+  visit(namespace = ''): void {
+    cy.visitWithLogin(`/ai-hub/models/deployments/external${namespace && `/${namespace}`}`);
     cy.testA11y();
   }
 
@@ -2214,17 +2214,8 @@ class ExternalModelsPage {
     return cy.findByTestId('maas-external-resources-project-selector');
   }
 
-  findProjectSelectorToggle(): Cypress.Chainable<JQuery<HTMLElement>> {
-    return this.findProjectSelector().findByTestId('project-selector-toggle');
-  }
-
-  findProjectSelectorOption(name: string): Cypress.Chainable<JQuery<HTMLElement>> {
-    return cy.findByTestId('project-selector-menuList').findByRole('menuitem', { name });
-  }
-
-  selectProject(name: string): void {
-    this.findProjectSelectorToggle().click();
-    this.findProjectSelectorOption(name).click();
+  findInvalidProjectHeading(): Cypress.Chainable<JQuery<HTMLElement>> {
+    return cy.findByRole('heading', { name: 'Project not found' });
   }
 
   findEmptyState(): Cypress.Chainable<JQuery<HTMLElement>> {
@@ -2914,8 +2905,10 @@ class ExternalModelProviderUrlModal extends Modal {
 }
 
 class ExternalProvidersPage {
-  visit(): void {
-    cy.visitWithLogin('/ai-hub/models/deployments/external-providers');
+  visit(namespace = ''): void {
+    cy.visitWithLogin(
+      `/ai-hub/models/deployments/external-providers${namespace && `/${namespace}`}`,
+    );
     cy.testA11y();
   }
 
@@ -2943,19 +2936,6 @@ class ExternalProvidersPage {
 
   findProjectSelector(): Cypress.Chainable<JQuery<HTMLElement>> {
     return cy.findByTestId('maas-external-resources-project-selector');
-  }
-
-  findProjectSelectorToggle(): Cypress.Chainable<JQuery<HTMLElement>> {
-    return this.findProjectSelector().findByTestId('project-selector-toggle');
-  }
-
-  findProjectSelectorOption(name: string): Cypress.Chainable<JQuery<HTMLElement>> {
-    return cy.findByTestId('project-selector-menuList').findByRole('menuitem', { name });
-  }
-
-  selectProject(name: string): void {
-    this.findProjectSelectorToggle().click();
-    this.findProjectSelectorOption(name).click();
   }
 
   findEmptyState(): Cypress.Chainable<JQuery<HTMLElement>> {

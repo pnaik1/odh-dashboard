@@ -236,8 +236,7 @@ const openWizardFromCatalog = () => {
 };
 
 const navigateToAdvancedOptions = () => {
-  modelServingWizard.findPreconfigureProjectSelector().click();
-  modelServingWizard.findPreconfigureProjectSelectorOption('Test Project').click();
+  modelServingWizard.findPreconfigureProjectName().should('have.text', 'test-project');
   modelServingWizard.findNextButton().should('be.enabled').click();
 
   modelServingWizard.findModelSourceStep().should('be.enabled');
@@ -307,7 +306,8 @@ describe('Preconfigure deployment validated arguments', () => {
     initIntercepts({ toolCalling: false });
     modelDetailsPage.visit(SOURCE_ID, MODEL_NAME);
     modelCatalog.clickDeployModelButtonWithRetry();
-    modelServingWizard.findPreconfigureStep().should('be.enabled');
+    modelServingWizard.findModelSourceStep().should('be.enabled');
+    modelServingWizard.findPreconfigureStep().should('not.exist');
     modelServingWizard.findValidatedConfigurationSection('args').should('not.exist');
     modelServingWizard.findValidatedConfigurationOption('tool-calling').should('not.exist');
   });

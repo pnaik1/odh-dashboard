@@ -9,6 +9,7 @@ import {
 import { deleteOpenShiftProject } from '../../../../utils/oc_commands/project';
 import { loadDSPFixture } from '../../../../utils/dataLoader';
 import { HTPASSWD_CLUSTER_ADMIN_USER } from '../../../../utils/e2eUsers';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectListPage, projectDetails } from '../../../../pages/projects';
 import {
   modelServingGlobal,
@@ -84,6 +85,10 @@ describe('Verify Admin Single Model Creation and Validation using the UI', () =>
       // Authentication and navigation
       cy.step('Log into the application as admin');
       cy.visitWithLogin('/?devFeatureFlags=vLLMDeploymentOnMaaS=true', HTPASSWD_CLUSTER_ADMIN_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       // Project navigation
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);

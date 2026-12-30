@@ -6,6 +6,7 @@ import {
   YAMLViewerToggleOption,
 } from '../../../../utils/modelServingConstants';
 import { HTPASSWD_CLUSTER_ADMIN_USER } from '../../../../utils/e2eUsers';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectDetails, projectListPage } from '../../../../pages/projects';
 import { retryableBefore } from '../../../../utils/retryableHooks';
 import { createCleanProject } from '../../../../utils/projectChecker';
@@ -110,6 +111,10 @@ describe('A user can deploy an LLMD model', () => {
         '/?devFeatureFlags=deploymentWizardYAMLViewer=true,bidirectionalYamlWizardGa=true',
         HTPASSWD_CLUSTER_ADMIN_USER,
       );
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);
       projectListPage.navigate();
@@ -234,6 +239,10 @@ describe('A user can deploy an LLMD model', () => {
         '/?devFeatureFlags=deploymentWizardYAMLViewer=true',
         HTPASSWD_CLUSTER_ADMIN_USER,
       );
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       cy.step(`Navigate to the Project list tab and search for ${projectName}`);
       projectListPage.navigate();

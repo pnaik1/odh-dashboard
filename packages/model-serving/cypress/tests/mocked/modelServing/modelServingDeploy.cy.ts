@@ -1749,7 +1749,7 @@ describe('Model Serving Deploy Wizard', () => {
     modelServingWizardEdit.findNextButton().should('be.enabled');
   });
 
-  it('Should create a new connection with a generated secret name and enter without a project', () => {
+  it('Should create a new connection with a generated secret name and use the working project', () => {
     initIntercepts({ modelType: ServingRuntimeModelType.GENERATIVE });
     cy.interceptK8sList(
       { model: InferenceServiceModel, ns: 'test-project' },
@@ -1793,19 +1793,9 @@ describe('Model Serving Deploy Wizard', () => {
 
     modelServingWizard.visit();
 
-    // Step 1: Preconfigure deployment (shown because no project is pre-selected)
-    modelServingWizard.findPreconfigureStep().should('be.enabled');
-    modelServingWizard.findModelSourceStep().should('be.disabled');
-    modelServingWizard.findNextButton().should('be.disabled');
-    modelServingWizard.findPreconfigureProjectSelector().click();
-    modelServingWizard
-      .findPreconfigureProjectSelectorOption('Test Project')
-      .should('exist')
-      .click();
-    modelServingWizard.findNextButton().should('be.enabled').click();
-
-    // Step 2: Model source
+    // Step 1: Model source
     modelServingWizard.findModelSourceStep().should('be.enabled');
+    modelServingWizard.findPreconfigureStep().should('not.exist');
     modelServingWizard.findModelDeploymentStep().should('be.disabled');
     modelServingWizard.findNextButton().should('be.disabled');
     modelServingWizard.findModelTypeSelectOption(ModelTypeLabel.PREDICTIVE).should('exist');
@@ -1822,8 +1812,9 @@ describe('Model Serving Deploy Wizard', () => {
     modelServingWizard.findSaveConnectionCheckbox().should('not.be.checked');
     modelServingWizard.findNextButton().should('be.enabled').click();
 
-    // Step 3: Model deployment (project selector hidden, project was selected in preconfigure step)
+    // Step 2: Model deployment
     modelServingWizard.findModelDeploymentStep().should('be.enabled');
+    modelServingWizard.shouldHaveReadOnlyProject('test-project');
     modelServingWizard.findAdvancedOptionsStep().should('be.disabled');
     modelServingWizard.findNextButton().should('be.disabled');
     modelServingWizard.findModelDeploymentNameInput().type('test-model');
@@ -1840,11 +1831,11 @@ describe('Model Serving Deploy Wizard', () => {
 
     modelServingWizard.findNextButton().should('be.enabled').click();
 
-    // Step 4: Advanced Options
+    // Step 3: Advanced Options
     modelServingWizard.findAdvancedOptionsStep().should('be.enabled');
     modelServingWizard.findNextButton().should('be.enabled').click();
 
-    // Step 5: Summary
+    // Step 4: Summary
     modelServingWizard.findSubmitButton().should('be.enabled').click();
 
     cy.wait('@createSecret').then((interception) => {

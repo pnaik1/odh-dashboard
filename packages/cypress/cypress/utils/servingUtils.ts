@@ -60,31 +60,35 @@ export const initInterceptsForAllProjects = (options = { nimWizard: true }): voi
     ]),
   );
   cy.interceptK8sList(
-    { model: ServingRuntimeModel, ns: undefined },
-    {
-      body: mockK8sResourceList([
-        mockServingRuntimeK8sResource({
-          displayName: 'KServe Model',
-          namespace: 'kserve-project',
-        }),
-        mockNimServingRuntime(),
-      ]),
-    },
+    { model: ServingRuntimeModel, ns: 'kserve-project' },
+    mockK8sResourceList([
+      mockServingRuntimeK8sResource({
+        displayName: 'KServe Model',
+        namespace: 'kserve-project',
+      }),
+    ]),
   );
   cy.interceptK8sList(
-    { model: InferenceServiceModel, ns: undefined },
-    {
-      body: mockK8sResourceList([
-        mockInferenceServiceK8sResource({
-          displayName: 'KServe Model',
-          namespace: 'kserve-project',
-        }),
-        mockNimInferenceService({
-          displayName: 'NIM Model',
-          namespace: 'nim-project',
-        }),
-      ]),
-    },
+    { model: ServingRuntimeModel, ns: 'nim-project' },
+    mockK8sResourceList([mockNimServingRuntime()]),
+  );
+  cy.interceptK8sList(
+    { model: InferenceServiceModel, ns: 'kserve-project' },
+    mockK8sResourceList([
+      mockInferenceServiceK8sResource({
+        displayName: 'KServe Model',
+        namespace: 'kserve-project',
+      }),
+    ]),
+  );
+  cy.interceptK8sList(
+    { model: InferenceServiceModel, ns: 'nim-project' },
+    mockK8sResourceList([
+      mockNimInferenceService({
+        displayName: 'NIM Model',
+        namespace: 'nim-project',
+      }),
+    ]),
   );
   cy.interceptK8sList(
     SecretModel,

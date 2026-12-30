@@ -14,6 +14,7 @@ import {
   waitForTemplateByServingRuntimeName,
 } from '../../../../utils/oc_commands/templates';
 import { getFixturePath } from '../../../../utils/fileImportUtils';
+import { appChrome } from '../../../../pages/appChrome';
 import { projectDetails, projectListPage } from '../../../../pages/projects';
 import { modelServingGlobal, modelServingWizard } from '../../../../pages/modelServing';
 import { ModelLocationSelectOption, ModelTypeLabel } from '../../../../utils/modelServingConstants';
@@ -89,6 +90,10 @@ describe('Serving runtimes: CRUD + wizard visibility', () => {
     () => {
       cy.step('Log into the application');
       cy.visitWithLogin('/', LDAP_ADMIN_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       cy.step('Navigate to Serving runtimes and import a custom runtime YAML');
       cy.wrap(servingRuntimeTemplates.navigate());

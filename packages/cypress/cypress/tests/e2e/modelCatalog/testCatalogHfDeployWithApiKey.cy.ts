@@ -1,5 +1,6 @@
 import * as yaml from 'js-yaml';
 import { LDAP_ADMIN_USER } from '../../../utils/e2eUsers';
+import { appChrome } from '../../../pages/appChrome';
 import {
   inferenceServiceActions,
   modelServingGlobal,
@@ -89,17 +90,12 @@ describe('Verify HF private deploy uses ServiceAccount and Secret', () => {
       cy.step('Log into the application as admin');
       cy.visitWithLogin('/', LDAP_ADMIN_USER);
 
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
+
       cy.step('Open deploy wizard with HF API key required (catalog private-model prefill flag)');
       modelServingWizard.visitRequiringHuggingFaceApiKey(returnRoute);
-
-      cy.step('Preconfigure: select project');
-      modelServingWizard.findPreconfigureStep().should('be.enabled');
-      modelServingWizard.findModelDeploymentProjectSelector().should('exist').click();
-      modelServingWizard
-        .findModelDeploymentProjectSelectorOption(projectName)
-        .should('exist')
-        .click();
-      modelServingWizard.findNextButton().should('be.enabled').click();
 
       cy.step('Model source: private HF URI + API key');
       modelServingWizard.findModelSourceStep().should('be.enabled');

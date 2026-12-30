@@ -67,6 +67,10 @@ class ModelServingGlobal {
     cy.testA11y();
   }
 
+  findEmptyState() {
+    return cy.findByTestId('empty-state-title');
+  }
+
   shouldBeEmpty() {
     cy.findByTestId('empty-state-title').should('exist');
     return this;
@@ -88,6 +92,10 @@ class ModelServingGlobal {
 
   findSelectAProjectButton() {
     return cy.findByRole('button', { name: 'Select a project' });
+  }
+
+  findProjectSelector() {
+    return cy.findByTestId('project-selector-toggle');
   }
 
   findNoPlatformsMessage() {
@@ -135,7 +143,7 @@ class ModelServingGlobal {
     });
   }
 
-  private findModelsTable() {
+  findModelsTable() {
     return cy.findByTestId('deployments-table');
   }
 
@@ -1022,7 +1030,7 @@ class ModelServingWizard extends Wizard {
    * blank URI wizard without that initialData flag.
    *
    * Does not pre-select a project (avoids races while ProjectsContext loads);
-   * callers select the project on the Preconfigure step.
+   * callers select the project in the masthead first.
    *
    * Uses createBrowserRouter's `usr` history-state shape (React Router 7).
    */
@@ -1060,12 +1068,14 @@ class ModelServingWizard extends Wizard {
     return this.findStep('preconfigure-step');
   }
 
-  findPreconfigureProjectSelector() {
-    return cy.findByTestId('project-selector-toggle');
+  shouldHaveReadOnlyProject(name: string) {
+    cy.findByTestId('project-name').should('have.text', name).and('match', 'p');
+    this.findModelDeploymentProjectSelector().should('not.exist');
+    return this;
   }
 
-  findPreconfigureProjectSelectorOption(name: string) {
-    return cy.findByTestId('project-selector-menuList').findByRole('menuitem', { name });
+  findPreconfigureProjectName() {
+    return cy.findByTestId('preconfigure-project-name');
   }
 
   findValidatedArgumentsSection() {
@@ -1128,10 +1138,6 @@ class ModelServingWizard extends Wizard {
 
   findModelDeploymentProjectSelector() {
     return cy.findByTestId('project-selector-toggle');
-  }
-
-  findModelDeploymentProjectSelectorOption(name: string) {
-    return cy.findByTestId('project-selector-menuList').findByRole('menuitem', { name });
   }
 
   findModelDeploymentNameInput() {

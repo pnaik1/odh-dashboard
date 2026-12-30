@@ -957,9 +957,10 @@ describe('Deployment wizard YAML view', () => {
     cy.get('@createLLMInferenceService.all').should('have.length', 0);
   });
 
-  it('shows a deployment error when no project is selected and YAML has no namespace', () => {
+  it('deploys YAML without a namespace to the working project when the wizard is opened directly', () => {
     modelServingWizard.visit();
-    modelServingWizard.findPreconfigureStep().should('exist');
+    modelServingWizard.findModelSourceStep().should('be.enabled');
+    modelServingWizard.findPreconfigureStep().should('not.exist');
 
     modelServingWizard.yaml.findYAMLViewerToggle('YAML').click();
     const editor = modelServingWizard.yaml.findYAMLCodeEditor();
@@ -969,15 +970,19 @@ describe('Deployment wizard YAML view', () => {
 kind: LLMInferenceService
 metadata:
   name: ${MODEL_NAME}
-spec: {}
+spec:
+  model:
+    uri: hf://test/model
+    name: ${MODEL_NAME}
 `);
     editor.shouldContainTextInModel(`name: ${MODEL_NAME}`);
 
     modelServingWizard.findDeployButton().click();
-    modelServingWizard
-      .findErrorMessageAlert()
-      .should('contain.text', 'metadata.namespace: Required when no project is selected');
-    cy.get('@createLLMInferenceService.all').should('have.length', 0);
+    cy.wait('@createLLMInferenceService').then(({ request }) => {
+      expect(request.url).to.include('/namespaces/test-project/');
+      expect(request.body.metadata.namespace).to.equal('test-project');
+    });
+    modelServingWizard.findErrorMessageAlert().should('not.exist');
   });
 
   it('submits the YAML-edited values when the last change was in the YAML editor', () => {

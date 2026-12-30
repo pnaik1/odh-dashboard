@@ -436,14 +436,8 @@ const openWizardFromCatalog = (hfAccessType?: HfAccessType) => {
   initBaseIntercepts(hfAccessType);
   modelDetailsPage.visit(SOURCE_ID, MODEL_NAME);
   modelCatalog.clickDeployModelButtonWithRetry();
-  modelServingWizard.findPreconfigureStep().should('be.enabled');
-};
-
-const navigateToModelSourceStep = () => {
-  modelServingWizard.findPreconfigureProjectSelector().click();
-  modelServingWizard.findPreconfigureProjectSelectorOption('Test Project').click();
-  modelServingWizard.findNextButton().should('be.enabled').click();
   modelServingWizard.findModelSourceStep().should('be.enabled');
+  modelServingWizard.findPreconfigureStep().should('not.exist');
 };
 
 const completeWizardFromModelSource = () => {
@@ -469,7 +463,6 @@ describe('Hugging Face API key in catalog deployment wizard', () => {
   it('should require an API key and show gated alert for gated catalog models', () => {
     openWizardFromCatalog('gated_auto');
     initDeployIntercepts();
-    navigateToModelSourceStep();
 
     modelServingWizard.findHfApiKeyField().should('be.visible');
     modelServingWizard.findHfGatedAccessAlert().should('be.visible');
@@ -512,7 +505,6 @@ describe('Hugging Face API key in catalog deployment wizard', () => {
 
   it('should require an API key without gated alert for private catalog models', () => {
     openWizardFromCatalog('private');
-    navigateToModelSourceStep();
 
     modelServingWizard.findHfApiKeyField().should('be.visible');
     modelServingWizard.findHfGatedAccessAlert().should('not.exist');
@@ -524,7 +516,6 @@ describe('Hugging Face API key in catalog deployment wizard', () => {
 
   it('should not show the Hugging Face API key field for public catalog models', () => {
     openWizardFromCatalog();
-    navigateToModelSourceStep();
 
     modelServingWizard.findHfApiKeyField().should('not.exist');
     modelServingWizard.findHfGatedAccessAlert().should('not.exist');
@@ -534,7 +525,6 @@ describe('Hugging Face API key in catalog deployment wizard', () => {
   it('should create an HF token Secret and ServiceAccount on submit', () => {
     openWizardFromCatalog('private');
     initDeployIntercepts();
-    navigateToModelSourceStep();
 
     modelServingWizard.findHfApiKeyInput().type(HF_API_KEY);
     completeWizardFromModelSource();

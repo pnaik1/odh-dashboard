@@ -1,3 +1,4 @@
+import { appChrome } from '../../../../pages/appChrome';
 import { modelServingGlobal, modelServingWizard } from '../../../../pages/modelServing';
 import { ModelDeploymentType } from '../../../../utils/modelServingConstants';
 import { modelDetailsPage } from '../../../../pages/modelCatalog/modelDetailsPage';
@@ -24,12 +25,6 @@ const awsBucket = 'BUCKET_1' as const;
 
 const TOOL_CALLING_FEATURE_FLAG_ON = 'toolCalling=true';
 const MODEL_CATALOG_UI_TIMEOUT = 20000;
-
-const selectProjectOnPreconfigureStep = (): void => {
-  cy.step('Select project on the preconfigure step');
-  modelServingWizard.findModelDeploymentProjectSelector().should('exist').click();
-  modelServingWizard.findModelDeploymentProjectSelectorOption(projectName).should('exist').click();
-};
 
 describe('Verify tool calling configuration in the deployment wizard', () => {
   retryableBefore(() => {
@@ -60,6 +55,10 @@ describe('Verify tool calling configuration in the deployment wizard', () => {
 
       cy.step(`Log in with toolCalling feature flag (${TOOL_CALLING_FEATURE_FLAG_ON})`);
       cy.visitWithLogin(`/?devFeatureFlags=${TOOL_CALLING_FEATURE_FLAG_ON}`, LDAP_ADMIN_USER);
+
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
 
       cy.step('Navigate to Model Catalog');
       cy.visitWithLogin(
@@ -109,7 +108,6 @@ describe('Verify tool calling configuration in the deployment wizard', () => {
         .findValidatedConfigurationViewArguments(validatedConfigurationOptionId)
         .click();
 
-      selectProjectOnPreconfigureStep();
       modelServingWizard.findNextButton().should('be.enabled').click();
 
       cy.step('Skip prefilled model source step');

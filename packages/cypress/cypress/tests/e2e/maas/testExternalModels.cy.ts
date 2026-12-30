@@ -29,6 +29,7 @@ import { ensureAdminOcSession } from '../../../utils/oc_commands/baseCommands';
 import { retryableBefore } from '../../../utils/retryableHooks';
 import { createCleanProject } from '../../../utils/projectChecker';
 import { loadExternalModelFixture } from '../../../utils/dataLoader';
+import { appChrome } from '../../../pages/appChrome';
 import {
   addProviderReferenceWizard,
   apiKeysPage,
@@ -195,12 +196,12 @@ const createExternalModelFromUI = (withSecondProvider: boolean): void => {
 
   cy.step(`Select project ${projectName}  and find empty state for External Models`);
   externalModelsPage.findExternalModelsTab().should('exist');
-  externalModelsPage.findProjectSelector().should('contain.text', projectName);
+  appChrome.findWorkingProjectSelector().should('contain.text', projectName);
   externalModelsPage.findEmptyState().should('exist');
 
   cy.step(`Navigate to External Providers Page and find empty state and create new provider`);
   externalModelsPage.findExternalProvidersButton().click();
-  externalProvidersPage.findProjectSelector().should('contain.text', projectName);
+  appChrome.findWorkingProjectSelector().should('contain.text', projectName);
   externalProvidersPage.findEmptyState().should('exist');
   externalProvidersPage.findCreateExternalProviderButton().click();
   createExternalProviderModal.findDisplayNameInput().type(externalProviderName);
@@ -228,7 +229,7 @@ const createExternalModelFromUI = (withSecondProvider: boolean): void => {
   externalProviderRow.findPhaseLabel().should('contain.text', PhaseStatus.READY);
   cy.step(`Navigate to External Models Page and find empty state and create new  externalmodel`);
   externalProvidersPage.findBreadcrumbExternalModelsLink().click();
-  externalProvidersPage.findProjectSelector().should('contain.text', projectName);
+  appChrome.findWorkingProjectSelector().should('contain.text', projectName);
   externalModelsPage.findEmptyState().should('exist');
   externalModelsPage.findAddExternalModelButton().click();
   createExternalModelPage

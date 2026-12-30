@@ -1,4 +1,5 @@
 import * as yaml from 'js-yaml';
+import { appChrome } from '../../../pages/appChrome';
 import { modelServingGlobal, modelServingWizard } from '../../../pages/modelServing';
 import {
   ModelLocationSelectOption,
@@ -82,6 +83,10 @@ describe('Verify a model can be deployed from model catalog', () => {
       });
       cy.reload();
 
+      cy.step('Select the project in the masthead');
+      appChrome.selectWorkingProject(projectName);
+      appChrome.findWorkingProjectSelector().should('contain.text', projectName);
+
       cy.step('Navigate to Model Catalog');
       modelCatalog.visit();
 
@@ -100,15 +105,6 @@ describe('Verify a model can be deployed from model catalog', () => {
         });
 
       modelCatalog.clickDeployModelButtonWithRetry();
-
-      cy.step('Model deployment select project in preconfigure step');
-      modelServingWizard.findModelDeploymentProjectSelector().should('exist');
-      modelServingWizard.findModelDeploymentProjectSelector().click();
-      modelServingWizard
-        .findModelDeploymentProjectSelectorOption(projectName)
-        .should('exist')
-        .click();
-      modelServingWizard.findNextButton().should('be.enabled').click();
 
       cy.step('Verify model location gets prefilled');
       modelServingWizard.findModelSourceStep().click();
